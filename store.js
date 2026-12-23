@@ -14,15 +14,17 @@
     onSnapshot:f=>{const g=()=>f(coll(c));subs.push(g);setTimeout(g)}})};
   addEventListener('storage',fire);
   // QRコードの # より後ろに入っている名簿を取り込む（# より後ろはサーバーへ送られない）
-  function load(){
-    const h=location.hash.slice(1);if(!h.startsWith('r='))return;
+  const load=()=>loadRoster(location.hash);
+  window.loadRoster=loadRoster;
+  function loadRoster(text){
+    const m=/(?:^|#)(r=[\w-]+)/.exec(String(text||'').trim());if(!m)return false;const h=m[1];
     try{
       const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(2).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-      if(localStorage.getItem(K+'config/roster')===JSON.stringify({h}))return;
+      if(localStorage.getItem(K+'config/roster')===JSON.stringify({h})&&coll('teachers').size)return true;
       const have=new Set(coll('teachers').docs.map(d=>d.data().name));let n=0;
       for(const [g,names] of o.t)for(const name of names.split(',')){n++;if(!have.has(name))put('teachers/k'+String(n).padStart(2,'0'),{name,order:n,...(g?{group:g+'年'}:{})})}
-      put('config/contact',{name:o.c});put('config/roster',{h});fire();
-    }catch(e){console.error('名簿を読み込めませんでした',e)}
+      put('config/contact',{name:o.c});put('config/roster',{h});fire();if(document.getElementById('contact'))contact();return true;
+    }catch(e){console.error('名簿を読み込めませんでした',e);return false}
   }
   load();addEventListener('hashchange',()=>{load();contact()});
   const contact=()=>{const c=all()['config/contact'];document.getElementById('contact').textContent=(c?.name||'担当者')+'まで連絡ください'};
@@ -33,6 +35,13 @@
     const touch=navigator.maxTouchPoints>1,app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
     const s=document.getElementById('setup');if(touch&&!app&&location.hash&&!Object.keys(all()).some(p=>p.startsWith('votes/')))s.showModal();
     s.addEventListener('cancel',e=>e.preventDefault());document.getElementById('skip').onclick=()=>s.close();
+  });
+  document.addEventListener('click',async e=>{
+    const id=e.target.id;
+    if(id==='copyRoster'){let ok=false;try{await navigator.clipboard.writeText(location.hash.slice(1));ok=true}catch(x){}
+      e.target.textContent=ok?'コピーしました':'コピーできませんでした'}
+    if(id==='pasteRoster'){let t='';try{t=await navigator.clipboard.readText()}catch(x){}
+      if(!loadRoster(t))document.getElementById('pasteErr').textContent='名簿が見つかりません。SafariでQRコードを開き、「名簿をコピー」を押してから、もう一度お試しください。'}
   });
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
