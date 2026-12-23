@@ -198,12 +198,13 @@ dialog h2{font-size:28px;margin-bottom:12px}
 
 <footer id="help"><span>iPadの不具合</span><span>投票ができない等ありましたら</span><b id="contact">担当者まで連絡ください</b></footer>
 
+<dialog id="scan"><h2>名簿のQRコードを画面いっぱいに写してください</h2><video id="cam" playsinline muted style="display:block;width:100%;max-height:60dvh;background:#000;border-radius:8px"></video><p id="scanMsg" style="margin-top:10px;font-weight:700" role="status"></p><input type="file" id="scanFile" accept="image/*" capture="environment" hidden><div class="row"><button class="btn l" id="scanPhoto">写真を撮って読み取る</button><button class="btn" id="scanStop">やめる</button></div></dialog>
 <dialog id="setup"><h2>はじめに、ホーム画面に追加してください</h2><p>Safariのままだと、日がたつと票が消えることがあります。</p><ol style="font-size:19px;line-height:1.9"><li><button class="btn go" id="copyRoster">名簿をコピー</button> をタッチします。</li><li>画面の上にある共有ボタン（四角から矢印が出た形）をタッチします。</li><li>「ホーム画面に追加」を選び、「追加」をタッチします。</li><li>Safariを閉じ、ホーム画面にできた「投票」から開きます。</li><li>名札が出なければ「コピーした名簿を読み込む」をタッチし、「ペースト」を選びます。</li></ol><div class="row"><button class="btn" id="skip">このまま試しに使う</button></div></dialog>
 <dialog id="dzoom"><img id="zimg" alt=""><div id="zcap" class="cap"></div><div class="row"><button class="btn" data-close>閉じる</button><button class="btn go" id="zpick">これに決める</button></div></dialog>
 <dialog id="dpad"><h2>手書きメモ</h2><svg class="ink" id="pad" viewBox="0 0 1000 560"></svg><p class="err" id="padErr"></p><div class="row"><button class="btn l" id="undo">ひとつ戻す</button><button class="btn" id="wipe">全部消す</button><button class="btn go" data-close>書けた</button></div></dialog>
 <dialog id="dconf"><h2 id="ctitle"></h2><div class="pair" id="cpair"></div><p style="margin-top:12px">投票したあとは変更できません。</p><p class="err" id="cerr" role="alert"></p><div class="row"><button class="btn" id="cno">選び直す</button><button class="btn go" id="cyes">投票する</button></div></dialog>
 
-<script src="store.js?v=2"></script>
+<script src="store.js?v=3"></script>
 <script>
 {
 const P=[
@@ -262,7 +263,7 @@ function show(v){
 function drawHome(){
   const ready=gotT&&gotV,todo=teachers.filter(t=>!voted(t.id)),done=teachers.filter(t=>voted(t.id));
   $('nTodo').textContent=ready?todo.length+'人':'';$('nDone').textContent=ready?done.length+'人':'';
-  $('todo').innerHTML=!ready?'':[...new Set(todo.map(t=>t.group||''))].map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tags">${todo.filter(t=>(t.group||'')===g).map(t=>`<button class="tag" data-t="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div></div>`).join('')||`${teachers.length?'<p class="empty">全員の投票が終わりました。</p>':'<p class="empty">まだ名簿がありません。</p><button class="btn go" id="pasteRoster" style="min-height:64px;font-size:21px">コピーした名簿を読み込む</button><p class="err" id="pasteErr" role="alert"></p>'}`;
+  $('todo').innerHTML=!ready?'':[...new Set(todo.map(t=>t.group||''))].map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tags">${todo.filter(t=>(t.group||'')===g).map(t=>`<button class="tag" data-t="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div></div>`).join('')||`${teachers.length?'<p class="empty">全員の投票が終わりました。</p>':'<p class="empty">まだ名簿がありません。</p><p class="empty" style="margin-bottom:14px">パソコンに出した名簿のQRコードを、下のボタンから読み取ってください。</p><button class="btn go" id="scanRoster" style="min-height:72px;font-size:23px">カメラで名簿を読み取る</button><div style="margin-top:14px"><button class="btn" id="pasteRoster">コピーした名簿を読み込む</button></div><p class="err" id="pasteErr" role="alert"></p>'}`;
   $('done').innerHTML=!ready?'':done.map(t=>`<div class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 9 19 21 5"/></svg><span>${esc(t.name)}</span></div>`).join('')||'<p class="empty">まだいません。</p>';
   $('sampleNote').hidden=!teachers.some(t=>t.sample);
 }

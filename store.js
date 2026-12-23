@@ -43,5 +43,32 @@
     if(id==='pasteRoster'){let t='';try{t=await navigator.clipboard.readText()}catch(x){}
       if(!loadRoster(t))document.getElementById('pasteErr').textContent='名簿が見つかりません。SafariでQRコードを開き、「名簿をコピー」を押してから、もう一度お試しください。'}
   });
+  // 名簿QRコードをカメラで読み取る。映像はこの端末の中だけで処理する
+  const el=i=>document.getElementById(i);let stream=null,timer=0;
+  const lib=()=>window.jsQR?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='jsqr.js';s.onload=y;s.onerror=n;document.head.append(s)});
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  function read(src,w,h,max,crop){                 // 中央を正方形に切り出すか、全体を縮めて読む
+    const sw=crop?Math.min(w,h):w,sh=crop?sw:h,k=Math.min(1,max/Math.max(sw,sh));
+    cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cx.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,cv.width,cv.height);
+    const q=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:'dontInvert'});return q&&q.data;
+  }
+  function stop(){clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;el('cam').srcObject=null;if(el('scan').open)el('scan').close()}
+  function got(t){if(!t)return false;if(loadRoster(t)){stop();return true}el('scanMsg').textContent='これは名簿のQRコードではありません。「名簿入り」のQRコードを写してください。';return false}
+  async function scan(){
+    el('scanMsg').textContent='カメラを準備しています。';el('scan').showModal();
+    try{await lib();stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}
+    catch(e){el('scanMsg').textContent='カメラを使えませんでした。「写真を撮って読み取る」を押してください。';return}
+    if(!el('scan').open)return stop();
+    const v=el('cam');v.srcObject=stream;await v.play().catch(()=>{});el('scanMsg').textContent='読み取っています。ぴったり写ると自動で終わります。';let n=0;
+    const tick=()=>{if(!stream)return;if(v.videoWidth){n++;if(got(read(v,v.videoWidth,v.videoHeight,n%2?1080:800,true)))return}timer=setTimeout(tick,120)};tick();
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    el('scanStop').onclick=stop;el('scan').addEventListener('close',stop);el('scanPhoto').onclick=()=>el('scanFile').click();
+    el('scanFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;el('scanMsg').textContent='写真を読み取っています。';
+      const u=URL.createObjectURL(f),i=new Image();try{await lib();i.src=u;await i.decode();
+        for(const [m,c] of [[1200,false],[1200,true],[1800,false],[800,true],[1800,true]]){const t=read(i,i.naturalWidth,i.naturalHeight,m,c);if(t&&got(t))return}
+        el('scanMsg').textContent='読み取れませんでした。QRコードを大きく、まっすぐ、ピントを合わせて撮り直してください。'}catch(x){el('scanMsg').textContent='写真を読み込めませんでした。もう一度撮ってください。'}finally{URL.revokeObjectURL(u)}};
+  });
+  document.addEventListener('click',e=>{if(e.target.id==='scanRoster')scan()});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
