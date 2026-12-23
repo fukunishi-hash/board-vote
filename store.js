@@ -149,6 +149,11 @@ function _toPrimitive(t, e) { if ("object" != typeof t && "function" != typeof t
     contact();
     const touch = navigator.maxTouchPoints > 1,
       app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    const place = () => {
+      document.getElementById('place').hidden = !touch || app || Object.keys(all()).some(p => p.startsWith('votes/'));
+    };
+    place();
+    setInterval(place, 2000);
     const s = document.getElementById('setup');
     if (touch && !app && location.hash && !Object.keys(all()).some(p => p.startsWith('votes/'))) s.showModal();
     s.addEventListener('cancel', e => e.preventDefault());

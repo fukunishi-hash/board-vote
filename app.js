@@ -3,7 +3,8 @@ function _objectSpread(r) { for (var t = 1; t < arguments.length; t++) { var o =
 function _defineProperty(r, t, o) { return (t = _toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
 function _toPropertyKey(r) { var o = _toPrimitive(r, "string"); return "symbol" == typeof o ? o : o + ""; }
 function _toPrimitive(t, e) { if ("object" != typeof t && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != typeof (o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
-{
+// Safari 16には、いちばん外側の { } に入れた関数から let や const が見えない不具合がある。関数で包む
+(function () {
   const P = [["m01", "KOKUYO", "ヨクミエール", "細字"], ["m02", "KOKUYO", "ヨクミエール", "中字"], ["m03", "KOKUYO", "ヨクミエール", "太字"], ["m04", "KOKUYO", "ヨクミエール", "太字・角芯"], ["m05", "PILOT", "ボードマスター", "中細字・丸芯"], ["m06", "PILOT", "ボードマスター", "中字・丸芯"], ["m07", "PILOT", "ボードマスター", "中字・平芯"], ["m08", "PILOT", "ボードマスター", "太字・丸芯"], ["m09", "PILOT", "ボードマスター", "太字・平芯"], ["m10", "PILOT", "ボードマスター", "極太"], ["m11", "Pentel", "ノック式ホワイトボードマーカー", "中字・丸芯"], ["m12", "Pentel", "ノック式ホワイトボードマーカー", "太字・平芯"], ["m13", "Pentel", "ホワイトボードマーカータフ", "中字・丸芯"], ["m14", "Pentel", "ボードにフィット", "中字"], ["m15", "Pentel", "ボードにフィット", "太字"], ["m16", "UCHIDA", "MARVYホワイトボードマーカー", "筆"], ["m17", "UNI", "お知らセンサー", "中字・丸芯"], ["m18", "UNI", "お知らセンサー", "中字・角芯"], ["e01", "DEBIKA", "ホワイトボードイレーザー", "Mサイズ"], ["e02", "KOKUYO", "めくれるホワイトボード用イレーザーメクリーナ16", "Mサイズ"], ["e03", "KOKUYO", "めくれるホワイトボード用イレーザーメクリーナ16", "Lサイズ"], ["e04", "KOKUYO", "キレイが続くホワイトボードイレーザー＜マイクロフィット＞", "Mサイズ"], ["e05", "KOKUYO", "キレイが続くホワイトボードイレーザー＜マイクロフィット＞", "Lサイズ"], ["e06", "KOKUYO", "ホワイトボード用イレーザー", "中サイズ"], ["e07", "KOKUYO", "ホワイトボード用イレーザー", "大サイズ"], ["e08", "MagX", "ホワイトボードイレーザーラクリフ", "Mサイズ"], ["e09", "Nakabayashi", "ホワイトボードイレーザー", ""], ["e10", "PLUS", "ボードイレーザー", "グレー"], ["e11", "Raymay", "シートタイプはがせるイレーザー", ""]].map(([id, maker, name, kind]) => ({
     id,
     maker,
@@ -529,4 +530,4 @@ function _toPrimitive(t, e) { if ("object" != typeof t && "function" != typeof t
     connect();
   };
   start();
-}
+})();
